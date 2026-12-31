@@ -74,7 +74,17 @@ export default function DashboardShell({ children, area }: { children: ReactNode
         else if (area === "user" && u.role === "admin" && !pathname.startsWith("/dashboard/user/notifications")) router.replace("/dashboard/admin");
         else if (area === "user" && u.role === "seller" && !pathname.startsWith("/dashboard/user/notifications")) router.replace("/dashboard/seller");
       } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : "Could not load your account.");
+        if (cancelled) return;
+        const status = (e as { status?: number }).status;
+        if (status === 401) {
+          router.replace(`/signin?callbackUrl=${encodeURIComponent(pathname)}`);
+          return;
+        }
+        if (status === 403) {
+          router.replace("/unauthorized");
+          return;
+        }
+        setError(e instanceof Error ? e.message : "Could not load your account.");
       } finally {
         if (!cancelled) setLoading(false);
       }

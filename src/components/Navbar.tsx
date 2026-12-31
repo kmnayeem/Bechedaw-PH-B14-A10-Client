@@ -30,7 +30,7 @@ import {
   X,
 } from "lucide-react";
 
-import logo from "@/assets/A10_logo.png";
+import logo from "@/assets/logofora10.png";
 import { useSession, signOut } from "@/lib/auth-client";
 import { useAdminPendingCount } from "@/lib/useAdminPendingCount";
 import { useTheme } from "@/components/ThemeProvider";
@@ -92,7 +92,11 @@ const sellerNavigation: NavLinkItem[] = [
   { label: "My Listings", href: "/dashboard/seller/listings" },
   { label: "Orders Received", href: "/dashboard/seller/sales" },
   { label: "Sales Overview", href: "/dashboard/seller" },
-  { label: "Sell an Item", href: "/dashboard/seller/listings/create", highlight: true },
+  {
+    label: "Sell an Item",
+    href: "/dashboard/seller/listings/create",
+    highlight: true,
+  },
 ];
 
 function getAdminNavigation(pendingCount: number): NavLinkItem[] {
@@ -155,7 +159,7 @@ function SearchForm({
 }
 
 // ======================================
-// ACCOUNT LINKS (DROPDOWN & MOBILE)
+// ACCOUNT LINKS
 // ======================================
 
 function AccountLinks({
@@ -171,7 +175,10 @@ function AccountLinks({
   return (
     <>
       <Link href={dashboardHref} onClick={closeMenus} className={linkStyle}>
-        <LayoutDashboard size={17} className="text-amber-700 dark:text-amber-400" />
+        <LayoutDashboard
+          size={17}
+          className="text-amber-700 dark:text-amber-400"
+        />
         {role === "admin"
           ? "Admin Dashboard"
           : role === "seller"
@@ -186,23 +193,34 @@ function AccountLinks({
             onClick={closeMenus}
             className={linkStyle}
           >
-            <PlusCircle size={17} className="text-amber-700 dark:text-amber-400" />
+            <PlusCircle
+              size={17}
+              className="text-amber-700 dark:text-amber-400"
+            />
             Sell an Item
           </Link>
+
           <Link
             href="/dashboard/seller/listings"
             onClick={closeMenus}
             className={linkStyle}
           >
-            <Package size={17} className="text-amber-700 dark:text-amber-400" />
+            <Package
+              size={17}
+              className="text-amber-700 dark:text-amber-400"
+            />
             My Listings
           </Link>
+
           <Link
             href="/dashboard/seller/sales"
             onClick={closeMenus}
             className={linkStyle}
           >
-            <ShoppingBag size={17} className="text-amber-700 dark:text-amber-400" />
+            <ShoppingBag
+              size={17}
+              className="text-amber-700 dark:text-amber-400"
+            />
             Orders Received
           </Link>
         </>
@@ -215,15 +233,22 @@ function AccountLinks({
             onClick={closeMenus}
             className={linkStyle}
           >
-            <ShoppingBag size={17} className="text-amber-700 dark:text-amber-400" />
+            <ShoppingBag
+              size={17}
+              className="text-amber-700 dark:text-amber-400"
+            />
             My Purchases
           </Link>
+
           <Link
             href="/dashboard/user/wishlist"
             onClick={closeMenus}
             className={linkStyle}
           >
-            <Heart size={17} className="text-amber-700 dark:text-amber-400" />
+            <Heart
+              size={17}
+              className="text-amber-700 dark:text-amber-400"
+            />
             Favorites
           </Link>
         </>
@@ -236,26 +261,39 @@ function AccountLinks({
             onClick={closeMenus}
             className={linkStyle}
           >
-            <ClipboardList size={17} className="text-amber-700 dark:text-amber-400" />
+            <ClipboardList
+              size={17}
+              className="text-amber-700 dark:text-amber-400"
+            />
+
             <span className="flex-1">Pending Requests</span>
+
             <span className="rounded-full bg-amber-700 px-2 py-0.5 text-[11px] font-bold text-white">
               {pendingCount}
             </span>
           </Link>
+
           <Link
             href="/dashboard/admin/users"
             onClick={closeMenus}
             className={linkStyle}
           >
-            <Users size={17} className="text-amber-700 dark:text-amber-400" />
+            <Users
+              size={17}
+              className="text-amber-700 dark:text-amber-400"
+            />
             Manage Users
           </Link>
+
           <Link
             href="/dashboard/admin/transactions"
             onClick={closeMenus}
             className={linkStyle}
           >
-            <Store size={17} className="text-amber-700 dark:text-amber-400" />
+            <Store
+              size={17}
+              className="text-amber-700 dark:text-amber-400"
+            />
             Payments
           </Link>
         </>
@@ -378,34 +416,58 @@ export default function Navbar() {
 
   const isActive = (href: string) => {
     const [basePath, query] = href.split("?");
+
     if (query) {
-      return pathname === basePath && searchParams.toString() === query;
+      return (
+        pathname === basePath &&
+        searchParams.toString() === query
+      );
     }
+
     if (basePath === "/") {
       return pathname === "/";
     }
-    if (basePath === "/dashboard/admin/listings" && searchParams.get("status") === "pending") {
+
+    if (
+      basePath === "/dashboard/admin/listings" &&
+      searchParams.get("status") === "pending"
+    ) {
       return false;
     }
-    return pathname === basePath || pathname.startsWith(`${basePath}/`);
+
+    return (
+      pathname === basePath ||
+      pathname.startsWith(`${basePath}/`)
+    );
   };
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
     const query = search.trim();
+
     router.push(
-      query ? `/listings?search=${encodeURIComponent(query)}` : "/listings",
+      query
+        ? `/listings?search=${encodeURIComponent(query)}`
+        : "/listings",
     );
+
     setSearch("");
     setMobileOpen(false);
   };
 
   const handleLogout = async () => {
     if (loggingOut) return;
+
     setLoggingOut(true);
+
     try {
       const result = await signOut();
-      if (result.error) throw new Error(result.error.message);
+
+      if (result.error) {
+        throw new Error(result.error.message);
+      }
+
       closeMenus();
       router.push("/");
       router.refresh();
@@ -419,8 +481,11 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-stone-200 bg-[#F8F6F1]/95 text-stone-800 shadow-sm backdrop-blur-xl dark:border-stone-800 dark:bg-stone-950/95 dark:text-stone-100">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex min-h-[76px] items-center justify-between gap-3">
-          {/* LOGO */}
+
+        {/* NAVBAR HEIGHT UNCHANGED */}
+        <div className="flex h-[76px] items-center justify-between gap-3">
+
+          {/* LOGO - INCREASED SIZE ONLY */}
           <Link
             href="/"
             onClick={closeMenus}
@@ -431,8 +496,8 @@ export default function Navbar() {
               src={logo}
               alt="Bechedaw.com Logo"
               priority
-              sizes="(max-width: 640px) 64px, (max-width: 1024px) 80px, 96px"
-              className="h-16 w-auto object-contain sm:h-20 lg:h-24"
+              sizes="(max-width: 640px) 100px, (max-width: 1024px) 120px, 140px"
+              className="h-[66px] w-auto max-w-[120px] object-contain sm:h-[70px] sm:max-w-[145px] lg:h-[74px] lg:max-w-[165px]"
             />
           </Link>
 
@@ -446,7 +511,7 @@ export default function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-amber-700 px-3.5 py-2 text-[13px] font-semibold text-white shadow-sm transition hover:bg-amber-800 dark:bg-amber-600 dark:hover:bg-amber-500"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#D96C4F] px-3.5 py-2 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#BF553A] dark:bg-[#F08A70] dark:text-[#18222F] dark:hover:bg-[#FFAB91]"
                 >
                   <PlusCircle size={15} />
                   {item.label}
@@ -457,11 +522,12 @@ export default function Navbar() {
                   href={item.href}
                   className={`inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-semibold transition ${
                     isActive(item.href)
-                      ? "text-amber-700 dark:text-amber-400"
-                      : "text-stone-600 hover:text-amber-700 dark:text-stone-300 dark:hover:text-amber-400"
+                      ? "text-[#D96C4F] dark:text-[#F08A70]"
+                      : "text-[#18222F]/80 hover:text-[#D96C4F] dark:text-stone-300 dark:hover:text-[#F08A70]"
                   }`}
                 >
                   <span>{item.label}</span>
+
                   {typeof item.badge === "number" && (
                     <span
                       aria-label={`${item.badge} pending requests`}
@@ -475,7 +541,7 @@ export default function Navbar() {
             )}
           </nav>
 
-          {/* DESKTOP SEARCH (Guests & Buyers) */}
+          {/* DESKTOP SEARCH */}
           {role !== "admin" && (
             <SearchForm
               search={search}
@@ -485,7 +551,10 @@ export default function Navbar() {
           )}
 
           {/* DESKTOP THEME TOGGLE */}
-          <ThemeToggle dark={dark} toggleTheme={toggleTheme} />
+          <ThemeToggle
+            dark={dark}
+            toggleTheme={toggleTheme}
+          />
 
           {/* DESKTOP ACCOUNT */}
           <div className="hidden shrink-0 items-center gap-3 md:flex">
@@ -497,7 +566,9 @@ export default function Navbar() {
                   type="button"
                   aria-expanded={profileOpen}
                   aria-label="Open account menu"
-                  onClick={() => setProfileOpen((previous) => !previous)}
+                  onClick={() =>
+                    setProfileOpen((previous) => !previous)
+                  }
                   className="flex items-center gap-2 rounded-xl border border-stone-200 bg-white p-1.5 pr-3 transition hover:border-amber-500 dark:border-stone-700 dark:bg-stone-900"
                 >
                   <span className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-amber-100 text-sm font-bold text-amber-800 dark:bg-stone-700 dark:text-amber-300">
@@ -510,7 +581,9 @@ export default function Navbar() {
                         className="object-cover"
                       />
                     ) : (
-                      (user.name || user.email || "U").charAt(0).toUpperCase()
+                      (user.name || user.email || "U")
+                        .charAt(0)
+                        .toUpperCase()
                     )}
                   </span>
 
@@ -540,9 +613,11 @@ export default function Navbar() {
                         <p className="truncate text-sm font-bold">
                           {user.name || "Bechedaw Member"}
                         </p>
+
                         <p className="mt-1 truncate text-xs text-stone-500">
                           {user.email}
                         </p>
+
                         <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold capitalize text-amber-800 dark:bg-stone-800 dark:text-amber-300">
                           {role === "admin" ? (
                             <ShieldCheck size={12} />
@@ -551,6 +626,7 @@ export default function Navbar() {
                           ) : (
                             <UserRound size={12} />
                           )}
+
                           {role === "user" ? "Buyer" : role || "Buyer"}
                         </span>
                       </div>
@@ -580,7 +656,7 @@ export default function Navbar() {
 
                 <Link
                   href="/signup"
-                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-stone-800 px-4 py-3 text-sm font-semibold text-white transition hover:bg-amber-700 dark:bg-amber-100 dark:text-stone-900 dark:hover:bg-amber-200"
+                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-[#18222F] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#D96C4F] dark:bg-[#F08A70] dark:text-[#18222F] dark:hover:bg-[#FFAB91]"
                 >
                   Join Bechedaw
                   <ArrowRight size={15} />
@@ -591,13 +667,19 @@ export default function Navbar() {
 
           {/* MOBILE THEME + MENU BUTTONS */}
           <div className="ml-auto flex shrink-0 items-center justify-end gap-2 md:hidden">
-            <ThemeToggle dark={dark} toggleTheme={toggleTheme} mobile />
+            <ThemeToggle
+              dark={dark}
+              toggleTheme={toggleTheme}
+              mobile
+            />
 
             <button
               type="button"
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
-              onClick={() => setMobileOpen((previous) => !previous)}
+              onClick={() =>
+                setMobileOpen((previous) => !previous)
+              }
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-white transition hover:border-amber-500 dark:border-stone-700 dark:bg-stone-900"
             >
               {mobileOpen ? <X size={21} /> : <Menu size={21} />}
@@ -617,7 +699,10 @@ export default function Navbar() {
               />
             )}
 
-            <nav aria-label="Mobile navigation" className="space-y-1">
+            <nav
+              aria-label="Mobile navigation"
+              className="space-y-1"
+            >
               {navigation.map((item) => (
                 <Link
                   key={item.href}
@@ -632,6 +717,7 @@ export default function Navbar() {
                   }`}
                 >
                   <span>{item.label}</span>
+
                   {typeof item.badge === "number" && (
                     <span className="rounded-full bg-amber-700 px-2 py-0.5 text-[11px] font-bold text-white">
                       ({item.badge})
@@ -658,7 +744,9 @@ export default function Navbar() {
                         className="object-cover"
                       />
                     ) : (
-                      (user.name || user.email || "U").charAt(0).toUpperCase()
+                      (user.name || user.email || "U")
+                        .charAt(0)
+                        .toUpperCase()
                     )}
                   </div>
 
@@ -666,6 +754,7 @@ export default function Navbar() {
                     <p className="truncate text-sm font-bold">
                       {user.name || "My Account"}
                     </p>
+
                     <p className="truncate text-xs text-stone-500">
                       {user.email}
                     </p>

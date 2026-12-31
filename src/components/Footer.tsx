@@ -23,7 +23,7 @@ SiX,
 SiYoutube,
 } from "react-icons/si";
 
-import logo from "@/assets/A10_logo.png";
+import logo from "@/assets/logofora10.png";
 
 const Footer = () => {
 const [email, setEmail] = useState("");

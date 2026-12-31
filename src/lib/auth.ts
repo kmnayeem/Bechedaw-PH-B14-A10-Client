@@ -10,26 +10,61 @@ if (!mongoUri) {
   throw new Error("MONGODB_URI is missing from environment variables.");
 }
 
-if (!process.env.BETTER_AUTH_URL) {
+if (!process.env.BETTER_AUTH_SECRET) {
+  throw new Error("BETTER_AUTH_SECRET is missing.");
+}
+
+function resolveAuthBaseUrl() {
+  const configured = (process.env.BETTER_AUTH_URL || "").trim().replace(/\/$/, "");
+  const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+  if (process.env.VERCEL === "1" && vercelHost && (!configured || configured.includes("localhost"))) {
+    return `https://${vercelHost}`;
+  }
+  if (configured) return configured;
+  if (vercelHost) return `https://${vercelHost}`;
   throw new Error("BETTER_AUTH_URL is missing.");
 }
 
-if (!process.env.BETTER_AUTH_SECRET) {
-  throw new Error("BETTER_AUTH_SECRET is missing.");
+function getTrustedOrigins() {
+  const origins = new Set<string>(["http://localhost:3000"]);
+  for (const raw of [
+    process.env.BETTER_AUTH_URL,
+    process.env.NEXT_PUBLIC_BETTER_AUTH_URL,
+    process.env.CLIENT_URL,
+  ]) {
+    if (raw) origins.add(raw.trim().replace(/\/$/, ""));
+  }
+  if (process.env.VERCEL_URL) origins.add(`https://${process.env.VERCEL_URL}`);
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    origins.add(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+  }
+  return Array.from(origins);
 }
 
 const hasGoogle = Boolean(
   process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
 );
 
-const client = new MongoClient(mongoUri);
+const globalForMongo = globalThis as unknown as { __bechedawAuthClient?: MongoClient };
+const client =
+  globalForMongo.__bechedawAuthClient ??
+  new MongoClient(mongoUri, {
+    maxPoolSize: 10,
+    serverSelectionTimeoutMS: 5000,
+    socketTimeoutMS: 45000,
+  });
+if (!globalForMongo.__bechedawAuthClient) {
+  globalForMongo.__bechedawAuthClient = client;
+}
 
 const db = client.db(
   process.env.MONGODB_DB_NAME || "bechedaw"
 );
 
 export const auth = betterAuth({
-  baseURL: process.env.BETTER_AUTH_URL,
+  baseURL: resolveAuthBaseUrl(),
+
+  trustedOrigins: getTrustedOrigins(),
 
   secret: process.env.BETTER_AUTH_SECRET,
 

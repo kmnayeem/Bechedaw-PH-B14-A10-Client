@@ -5,12 +5,14 @@
 :root {
   color-scheme: light;
   --background: #f8f6f1;
-  --foreground: #292d2a;
+  --foreground: #18222f;
   --card: #ffffff;
   --border: #e8e2d9;
-  --primary: #b96f2c;
+  --primary: #d96c4f;
   --primary-foreground: #ffffff;
-  --muted: #85867e;
+  --accent-teal: #0d9488;
+  --accent-navy: #18222f;
+  --muted: #6f747a;
 }
 
 .dark {
@@ -19,14 +21,19 @@
   --foreground: #f5f2eb;
   --card: #211f1b;
   --border: #39362f;
-  --primary: #e6a15d;
-  --primary-foreground: #211a17;
+  --primary: #f08a70;
+  --primary-foreground: #18222f;
+  --accent-teal: #2dd4bf;
+  --accent-navy: #f5f2eb;
   --muted: #aaa69b;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-brand-coral: var(--primary);
+  --color-brand-teal: var(--accent-teal);
+  --color-brand-navy: var(--accent-navy);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
