@@ -74,9 +74,9 @@ if (!process.env.BETTER_AUTH_SECRET) {
   throw new Error("BETTER_AUTH_SECRET is missing.");
 }
 
-if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
-  throw new Error("Google OAuth credentials are missing.");
-}
+const hasGoogle = Boolean(
+  process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+);
 
 const client = new MongoClient(mongoUri);
 
@@ -95,12 +95,51 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
+    minPasswordLength: 6,
+    maxPasswordLength: 128,
   },
 
-  socialProviders: {
-    google: {
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+  socialProviders: hasGoogle
+    ? {
+        google: {
+          clientId: process.env.GOOGLE_CLIENT_ID as string,
+          clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+        },
+      }
+    : undefined,
+
+  user: {
+    additionalFields: {
+      role: { type: "string", required: false, defaultValue: "user", input: true },
+      sellerStatus: { type: "string", required: false, input: false },
+      profileImage: { type: "string", required: false, input: true },
+      phone: { type: "string", required: false, input: true },
+      address: { type: "string", required: false, input: true },
+      businessName: { type: "string", required: false, input: true },
+      businessDescription: { type: "string", required: false, input: true },
+      isBanned: { type: "boolean", required: false, defaultValue: false, input: false },
+    },
+  },
+
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          // Public registration can never create an admin. "seller" intent
+          // starts as a pending seller; everything else is a buyer.
+          if (user.role === "seller") {
+            return { data: { ...user, role: "seller", sellerStatus: "pending", isBanned: false } };
+          }
+          return { data: { ...user, role: "user", sellerStatus: null, isBanned: false } };
+        },
+      },
+      update: {
+        before: async (user) => {
+          // Privilege fields are server-managed (admin API / seller approval).
+          const { role: _r, sellerStatus: _s, isBanned: _b, ...safe } = user as Record<string, unknown>;
+          return { data: safe };
+        },
+      },
     },
   },
 

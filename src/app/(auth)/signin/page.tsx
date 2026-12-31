@@ -15,6 +15,7 @@ import {
 
 import signBackground from "@/assets/for_sign_in_page.jpg";
 import { signIn } from "@/lib/auth-client";
+import { dashboardHref, getMe } from "@/lib/api";
 
 function SignInForm() {
   const router = useRouter();
@@ -66,7 +67,17 @@ function SignInForm() {
         id: "signin-success",
       });
 
-      router.push("/");
+      const callbackUrl = searchParams.get("callbackUrl") || searchParams.get("callbackURL");
+      if (callbackUrl && callbackUrl.startsWith("/")) {
+        router.push(callbackUrl);
+      } else {
+        try {
+          const me = await getMe();
+          router.push(dashboardHref(me.user));
+        } catch {
+          router.push("/");
+        }
+      }
       router.refresh();
     } catch (error) {
       console.error("Email Sign In Error:", error);
