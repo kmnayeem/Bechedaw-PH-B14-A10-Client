@@ -8,7 +8,7 @@ import {
   Package, Settings, ShieldCheck, ShoppingBag, Star, Store,
   Tags, UserRound, Users,
 } from "lucide-react";
-import { useSession } from "@/lib/auth-client";
+import { authClient, useSession } from "@/lib/auth-client";
 import { getMe, type AppUser } from "@/lib/api";
 import { useAdminPendingCount } from "@/lib/useAdminPendingCount";
 import { ErrorBox } from "@/components/ui";
@@ -62,7 +62,22 @@ export default function DashboardShell({ children, area }: { children: ReactNode
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      if (!session?.user) { if (!isPending && !cancelled) router.replace(`/signin?callbackUrl=${encodeURIComponent(pathname)}`); return; }
+      if (isPending) return;
+      if (!session?.user) {
+        try {
+          const fresh = await authClient.getSession();
+          if (cancelled) return;
+          if (!fresh?.data?.user) {
+            router.replace(`/signin?callbackUrl=${encodeURIComponent(pathname)}`);
+            return;
+          }
+        } catch {
+          if (!cancelled) {
+            router.replace(`/signin?callbackUrl=${encodeURIComponent(pathname)}`);
+          }
+          return;
+        }
+      }
       try {
         const res = await getMe();
         if (cancelled) return;
