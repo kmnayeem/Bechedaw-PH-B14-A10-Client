@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -19,7 +19,8 @@ const Footer = () => {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
-  const currentYear = new Date().getFullYear();
+  const [currentYear, setCurrentYear] = useState<number | string>("");
+  useEffect(() => { setCurrentYear(new Date().getFullYear()); }, []);
 
   const marketplaceLinks = [
     { label: "Browse Listings", href: "/listings" },
@@ -307,7 +308,7 @@ const Footer = () => {
           </div>
 
           <Link
-            href="/register"
+            href="/signup"
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#F2C58D] px-5 py-3 text-sm font-bold text-[#292D2A] transition hover:bg-white"
           >
             Start Selling

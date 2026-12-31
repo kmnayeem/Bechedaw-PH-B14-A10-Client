@@ -1,57 +1,22 @@
-// import { NextResponse } from "next/server";
-// import { headers } from "next/headers";
-// import { auth } from "./app/lib/auth";
-
-// export async function proxy(request) {
-//   // Get the current user session
-//   const session = await auth.api.getSession({
-//     headers: await headers(),
-//   });
-
-//   // Check if the user is authenticated
-//   if (!session?.user) {
-//     return NextResponse.redirect(new URL("/login", request.url));
-//   }
-
-//   // Allow authenticated users to continue
-//   return NextResponse.next();
-// }
-
-// export const config = {
-//   matcher: ["/protected", "/protected/:path*"],
-// };
-
-
 import { NextRequest, NextResponse } from "next/server";
 import { headers } from "next/headers";
-
 import { auth } from "@/lib/auth";
 
 export async function proxy(request: NextRequest) {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-
+    const session = await auth.api.getSession({ headers: await headers() });
     if (!session?.user) {
-      return NextResponse.redirect(
-        new URL("/signin", request.url)
-      );
+      const url = new URL("/signin", request.url);
+      url.searchParams.set("callbackUrl", request.nextUrl.pathname);
+      return NextResponse.redirect(url);
     }
-
     return NextResponse.next();
   } catch (error) {
     console.error("Authentication error:", error);
-
-    return NextResponse.redirect(
-      new URL("/signin", request.url)
-    );
+    return NextResponse.redirect(new URL("/signin", request.url));
   }
 }
 
 export const config = {
-  matcher: [
-    "/protected",
-    "/protected/:path*",
-  ],
+  matcher: ["/dashboard/:path*", "/protected", "/protected/:path*"],
 };

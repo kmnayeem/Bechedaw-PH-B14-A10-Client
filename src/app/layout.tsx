@@ -1,12 +1,13 @@
 
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
+import { Toaster } from "react-hot-toast";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import Banner from "@/components/Banner";
 import Chatbot from "@/components/chatbot/chatbot";
 
 const geistSans = Geist({
@@ -41,13 +42,15 @@ export default function RootLayout({
     >
       <body className="flex min-h-screen flex-col">
         <ThemeProvider>
-          <Navbar />
-          <Banner/>
+          <Suspense fallback={<header className="h-[76px] border-b border-stone-200 bg-[#F8F6F1] dark:border-stone-800 dark:bg-stone-950" />}>
+            <Navbar />
+          </Suspense>
           <main className="flex-1">
             {children}
           </main>
-
           <Footer />
+          <Chatbot />
+          <Toaster position="top-center" toastOptions={{ duration: 3500 }} />
         </ThemeProvider>
       </body>
     </html>

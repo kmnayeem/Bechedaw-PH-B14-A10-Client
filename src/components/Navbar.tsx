@@ -201,6 +201,16 @@ function AccountLinks({
         </Link>
       )}
 
+      {/* NOTIFICATIONS */}
+      <Link
+        href="/dashboard/user/notifications"
+        onClick={closeMenus}
+        className={linkStyle}
+      >
+        <Settings size={17} className="text-amber-700 dark:text-amber-400" />
+        Notifications
+      </Link>
+
       {/* PROFILE SETTINGS */}
 
       <Link
@@ -528,14 +538,14 @@ export default function Navbar() {
             ) : (
               <>
                 <Link
-                  href="/login"
+                  href="/signin"
                   className="whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-semibold text-stone-600 transition hover:text-amber-700 dark:text-stone-300 dark:hover:text-amber-400"
                 >
                   Login
                 </Link>
 
                 <Link
-                  href="/register"
+                  href="/signup"
                   className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-stone-800 px-4 py-3 text-sm font-semibold text-white transition hover:bg-amber-700 dark:bg-amber-100 dark:text-stone-900 dark:hover:bg-amber-200"
                 >
                   Join Bechedaw
@@ -663,7 +673,7 @@ export default function Navbar() {
               <div className="grid grid-cols-2 gap-3">
 
                 <Link
-                  href="/login"
+                  href="/signin"
                   onClick={closeMenus}
                   className="rounded-xl border border-stone-200 bg-white px-4 py-3 text-center text-sm font-semibold dark:border-stone-700 dark:bg-stone-900"
                 >
@@ -671,7 +681,7 @@ export default function Navbar() {
                 </Link>
 
                 <Link
-                  href="/register"
+                  href="/signup"
                   onClick={closeMenus}
                   className="flex items-center justify-center gap-2 rounded-xl bg-stone-800 px-4 py-3 text-sm font-semibold text-white dark:bg-amber-100 dark:text-stone-900"
                 >
