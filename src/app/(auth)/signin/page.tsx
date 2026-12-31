@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import signBackground from "@/assets/for_sign_in_page.jpg";
-// import { signIn } from "@/lib/auth-client";
+import { signIn } from "@/lib/auth-client";
 
 function SignInForm() {
   const router = useRouter();
