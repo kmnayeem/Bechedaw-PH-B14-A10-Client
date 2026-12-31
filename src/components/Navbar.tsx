@@ -2,6 +2,8 @@
 "use client";
 
 import { useState } from "react";
+import type { FormEvent } from "react";
+
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -25,6 +27,7 @@ import {
   X,
 } from "lucide-react";
 
+import logo from "@/assets/A10_logo.png";
 import { useSession, signOut } from "@/lib/auth-client";
 import { useTheme } from "@/components/ThemeProvider";
 
@@ -45,7 +48,7 @@ type SearchFormProps = {
   mobile?: boolean;
   search: string;
   setSearch: (value: string) => void;
-  onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 };
 
 type AccountLinksProps = {
@@ -72,7 +75,7 @@ const linkStyle =
   "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition hover:bg-stone-100 dark:hover:bg-stone-800";
 
 // ======================================
-// SEARCH FORM COMPONENT
+// SEARCH FORM
 // ======================================
 
 function SearchForm({
@@ -119,7 +122,7 @@ function SearchForm({
 }
 
 // ======================================
-// ACCOUNT LINKS COMPONENT
+// ACCOUNT LINKS
 // ======================================
 
 function AccountLinks({
@@ -131,6 +134,8 @@ function AccountLinks({
 }: AccountLinksProps) {
   return (
     <>
+      {/* DASHBOARD */}
+
       <Link
         href={dashboardHref}
         onClick={closeMenus}
@@ -142,6 +147,8 @@ function AccountLinks({
         />
         Dashboard
       </Link>
+
+      {/* MY LISTINGS */}
 
       {user.role === "seller" &&
         user.sellerStatus === "approved" && (
@@ -157,6 +164,8 @@ function AccountLinks({
             My Listings
           </Link>
         )}
+
+      {/* MY ORDERS */}
 
       {user.role !== "admin" && (
         <Link
@@ -176,6 +185,8 @@ function AccountLinks({
         </Link>
       )}
 
+      {/* WISHLIST */}
+
       {user.role !== "admin" && (
         <Link
           href="/dashboard/user/wishlist"
@@ -189,6 +200,8 @@ function AccountLinks({
           My Wishlist
         </Link>
       )}
+
+      {/* PROFILE SETTINGS */}
 
       <Link
         href={
@@ -207,6 +220,8 @@ function AccountLinks({
         />
         Profile Settings
       </Link>
+
+      {/* LOGOUT */}
 
       <button
         type="button"
@@ -286,7 +301,7 @@ export default function Navbar() {
   // ======================================
 
   const handleSearch = (
-    event: React.FormEvent<HTMLFormElement>
+    event: FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
 
@@ -312,7 +327,11 @@ export default function Navbar() {
     setLoggingOut(true);
 
     try {
-      await signOut();
+      const result = await signOut();
+
+      if (result.error) {
+        throw new Error(result.error.message);
+      }
 
       closeMenus();
 
@@ -327,7 +346,9 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-stone-200 bg-[#F8F6F1]/95 text-stone-800 shadow-sm backdrop-blur-xl dark:border-stone-800 dark:bg-stone-950/95 dark:text-stone-100">
+
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
         <div className="flex min-h-[76px] items-center justify-between gap-3">
 
           {/* LOGO */}
@@ -336,22 +357,15 @@ export default function Navbar() {
             href="/"
             onClick={closeMenus}
             aria-label="Bechedaw.com home"
-            className="group flex shrink-0 items-center gap-2.5"
+            className="flex shrink-0 items-center transition hover:opacity-90"
           >
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-stone-800 text-amber-200 transition group-hover:bg-amber-700 dark:bg-amber-100 dark:text-stone-900">
-              <ShoppingBag size={23} strokeWidth={1.8} />
-            </span>
-
-            <span className="text-xl font-extrabold tracking-tight sm:text-2xl">
-              bechedaw
-              <span className="text-amber-700 dark:text-amber-400">
-                .com
-              </span>
-
-              <span className="mt-0.5 hidden text-[9px] font-semibold uppercase tracking-[0.22em] text-stone-500 sm:block">
-                Buy better. Sell smarter.
-              </span>
-            </span>
+            <Image
+              src={logo}
+              alt="Bechedaw.com Logo"
+              priority
+              sizes="(max-width: 640px) 140px, 180px"
+              className="h-11 w-auto object-contain sm:h-14"
+            />
           </Link>
 
           {/* DESKTOP NAVIGATION */}
@@ -402,6 +416,7 @@ export default function Navbar() {
           {/* DESKTOP ACCOUNT */}
 
           <div className="hidden shrink-0 items-center gap-3 md:flex">
+
             {isPending ? (
               <div className="h-10 w-24 animate-pulse rounded-xl bg-stone-200 dark:bg-stone-800" />
             ) : user ? (
@@ -416,6 +431,8 @@ export default function Navbar() {
                   }
                   className="flex items-center gap-2 rounded-xl border border-stone-200 bg-white p-1.5 pr-3 transition hover:border-amber-500 dark:border-stone-700 dark:bg-stone-900"
                 >
+                  {/* PROFILE IMAGE */}
+
                   <span className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-amber-100 text-sm font-bold text-amber-800 dark:bg-stone-700 dark:text-amber-300">
 
                     {avatar ? (
@@ -450,6 +467,8 @@ export default function Navbar() {
                   />
                 </button>
 
+                {/* PROFILE DROPDOWN */}
+
                 {profileOpen && (
                   <>
                     <button
@@ -461,7 +480,10 @@ export default function Navbar() {
 
                     <div className="absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xl shadow-black/10 dark:border-stone-700 dark:bg-stone-900">
 
+                      {/* USER INFORMATION */}
+
                       <div className="border-b border-stone-100 bg-stone-50 p-4 dark:border-stone-800 dark:bg-stone-950">
+
                         <p className="truncate text-sm font-bold">
                           {user.name || "Bechedaw Member"}
                         </p>
@@ -487,6 +509,8 @@ export default function Navbar() {
 
                         </span>
                       </div>
+
+                      {/* ACCOUNT MENU */}
 
                       <div className="p-2">
                         <AccountLinks
@@ -586,6 +610,8 @@ export default function Navbar() {
               <div className="h-10 animate-pulse rounded-xl bg-stone-200 dark:bg-stone-800" />
             ) : user ? (
               <>
+                {/* MOBILE USER INFORMATION */}
+
                 <div className="mb-4 flex items-center gap-3 px-3">
 
                   <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-amber-100 font-bold text-amber-800 dark:bg-stone-800 dark:text-amber-300">
@@ -621,6 +647,8 @@ export default function Navbar() {
                   </div>
                 </div>
 
+                {/* MOBILE ACCOUNT LINKS */}
+
                 <div className="space-y-1">
                   <AccountLinks
                     user={user}
@@ -633,6 +661,7 @@ export default function Navbar() {
               </>
             ) : (
               <div className="grid grid-cols-2 gap-3">
+
                 <Link
                   href="/login"
                   onClick={closeMenus}
@@ -649,6 +678,7 @@ export default function Navbar() {
                   Register
                   <ArrowRight size={15} />
                 </Link>
+
               </div>
             )}
           </div>
