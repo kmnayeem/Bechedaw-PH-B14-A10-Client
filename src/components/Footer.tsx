@@ -265,4 +265,111 @@ const Footer = () => {
             </ul>
 
             <div className="mt-7">
-              <h4
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#8B8C83]">
+                Legal
+              </h4>
+
+              <div className="mt-3 flex flex-col items-start gap-3">
+                <Link
+                  href="/terms"
+                  className="text-sm text-[#74766F] transition hover:text-[#B96F2C]"
+                >
+                  Terms & Conditions
+                </Link>
+
+                <Link
+                  href="/privacy"
+                  className="text-sm text-[#74766F] transition hover:text-[#B96F2C]"
+                >
+                  Privacy Policy
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Selling CTA */}
+        <div className="mb-10 flex flex-col gap-5 rounded-2xl bg-[#292D2A] p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div className="flex items-start gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#F2C58D]">
+              <Heart size={23} />
+            </div>
+
+            <div>
+              <h3 className="text-lg font-bold">
+                Something you no longer need?
+              </h3>
+              <p className="mt-1 max-w-xl text-sm leading-6 text-white/65">
+                Give it a second life. Join our community and turn unused
+                belongings into someone else&apos;s next favorite find.
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href="/register"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#F2C58D] px-5 py-3 text-sm font-bold text-[#292D2A] transition hover:bg-white"
+          >
+            Start Selling
+            <ArrowRight size={17} />
+          </Link>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="flex flex-col gap-5 border-t border-[#E5DED3] py-7 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-center text-xs leading-6 text-[#85867E] sm:text-left sm:text-sm">
+            © {currentYear} Bechedaw.com. All rights reserved.
+          </p>
+
+          <div className="flex items-center justify-center gap-3">
+            <span className="mr-1 text-xs font-medium text-[#85867E]">
+              Follow our community
+            </span>
+
+            <a
+              href="https://www.facebook.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E5DED3] bg-white text-[#62665E] transition hover:border-[#292D2A] hover:bg-[#292D2A] hover:text-white"
+            >
+              <SiFacebook size={15} />
+            </a>
+
+            <a
+              href="https://www.instagram.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E5DED3] bg-white text-[#62665E] transition hover:border-[#B96F2C] hover:bg-[#B96F2C] hover:text-white"
+            >
+              <SiInstagram size={15} />
+            </a>
+
+            <a
+              href="https://x.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="X"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E5DED3] bg-white text-[#62665E] transition hover:border-[#292D2A] hover:bg-[#292D2A] hover:text-white"
+            >
+              <SiX size={14} />
+            </a>
+
+            <a
+              href="https://www.youtube.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="YouTube"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E5DED3] bg-white text-[#62665E] transition hover:border-red-600 hover:bg-red-600 hover:text-white"
+            >
+              <SiYoutube size={16} />
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+export default Footer;
