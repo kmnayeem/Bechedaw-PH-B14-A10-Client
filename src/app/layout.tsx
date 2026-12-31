@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
+import Script from "next/script";
 import { Toaster } from "react-hot-toast";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -41,6 +42,10 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="flex min-h-screen flex-col">
+        {/* Apply the saved theme before first paint so there is no light flash on refresh. */}
+        <Script id="bechedaw-theme-init" strategy="beforeInteractive">
+          {`try{var t=localStorage.getItem("theme");var d=t==="dark";document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}`}
+        </Script>
         <ThemeProvider>
           <Suspense fallback={<header className="h-[76px] border-b border-stone-200 bg-[#F8F6F1] dark:border-stone-800 dark:bg-stone-950" />}>
             <Navbar />
