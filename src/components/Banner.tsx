@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import {
+import { motion, AnimatePresence } from "motion/react";import {
   ArrowRight,
   ShieldCheck,
   Search,
