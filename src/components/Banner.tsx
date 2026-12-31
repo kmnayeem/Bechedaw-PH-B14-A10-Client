@@ -2,17 +2,29 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence } from "motion/react";import {
+import { motion } from "motion/react";
+import {
   ArrowRight,
   ShieldCheck,
   Search,
   Recycle,
 } from "lucide-react";
+import { useSession } from "@/lib/auth-client";
 
-// Replace "marketplace-banner.png" with your actual image filename.
-import bannerImage from "@/assets/for_hero_section.jpg";
+import bannerImage from "@/assets/banner.jpg";
 
 const Banner = () => {
+  const { data: session } = useSession();
+  const user = session?.user as { role?: string; sellerStatus?: string } | undefined;
+
+  const sellCta = !user
+    ? { href: "/signup", label: "Start Selling" }
+    : user.role === "admin"
+      ? { href: "/dashboard/admin", label: "Admin Dashboard" }
+      : user.role === "seller"
+        ? { href: "/dashboard/seller/listings/create", label: "Sell an Item" }
+        : { href: "/listings", label: "Explore Products" };
+
   return (
     <section className="relative overflow-hidden bg-[#FFF7ED] text-[#302521] transition-colors duration-300 dark:bg-[#211A17] dark:text-[#FFF7ED]">
       {/* Decorative background */}
@@ -52,10 +64,10 @@ const Banner = () => {
           {/* CTA buttons */}
           <div className="mt-8 flex flex-col gap-4 sm:flex-row">
             <Link
-              href="/dashboard/user/become-seller"
+              href={sellCta.href}
               className="group inline-flex items-center justify-center gap-2 rounded-xl bg-[#D96C4F] px-7 py-4 font-semibold text-white shadow-lg shadow-[#D96C4F]/20 transition-all duration-300 hover:-translate-y-1 hover:bg-[#BF553A] hover:shadow-xl"
             >
-              Start Selling
+              {sellCta.label}
               <ArrowRight
                 size={19}
                 className="transition-transform group-hover:translate-x-1"

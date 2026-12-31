@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { api, formatPrice, type Order } from "@/lib/api";
+import { api, formatPrice } from "@/lib/api";
 import { EmptyState, ErrorBox, StatusBadge, btnGhost, inputCls } from "@/components/ui";
-
-type Payment = { _id: string; orderId: string; transactionId: string; amount: number; method: string; status: string; createdAt?: string; order?: Order | null };
+import type { PaymentRecord } from "@/types/type";
 
 export default function AdminTransactions() {
-  const [rows, setRows] = useState<Payment[]>([]);
+  const [rows, setRows] = useState<PaymentRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
@@ -22,7 +21,7 @@ export default function AdminTransactions() {
       const sp = new URLSearchParams({ page: String(page), limit: "20" });
       if (status) sp.set("status", status);
       if (search) sp.set("search", search);
-      const r = await api.get<{ payments: Payment[]; pagination: { totalPages: number } }>(`/api/admin/transactions?${sp}`);
+      const r = await api.get<{ payments: PaymentRecord[]; pagination: { totalPages: number } }>(`/api/admin/transactions?${sp}`);
       setRows(r.payments || []); setTotalPages(r.pagination?.totalPages || 1); setError("");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not load transactions."); }
     finally { setLoading(false); }

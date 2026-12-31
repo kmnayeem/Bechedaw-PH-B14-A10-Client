@@ -5,14 +5,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import ListingCard, { ListingSkeleton } from "@/components/ListingCard";
 import { EmptyState, ErrorBox, inputCls, labelCls, PageWrap } from "@/components/ui";
-import { api, type Category, type Listing } from "@/lib/api";
-
-type Paginated = { items: Listing[]; pagination: { page: number; limit: number; totalResults: number; totalPages: number } };
+import { api } from "@/lib/api";
+import type { Category, Listing, PaginatedResponse } from "@/types/type";
 
 function BrowseInner() {
   const router = useRouter();
   const params = useSearchParams();
-  const [data, setData] = useState<Paginated | null>(null);
+  const [data, setData] = useState<PaginatedResponse<Listing> | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -55,7 +54,7 @@ function BrowseInner() {
       if (featured) sp.set("featured", featured);
       sp.set("sort", sort); sp.set("page", String(page)); sp.set("limit", "12");
       try {
-        const res = await api.get<Paginated>(`/api/listings?${sp.toString()}`, false);
+        const res = await api.get<PaginatedResponse<Listing>>(`/api/listings?${sp.toString()}`, false);
         if (!cancelled) setData(res);
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : "Could not load listings.");

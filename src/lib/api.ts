@@ -1,87 +1,16 @@
 import { authClient } from "@/lib/auth-client";
+import type {
+  AppUser,
+  Category,
+  Listing,
+  NotificationItem,
+  Order,
+  Review,
+} from "@/types/type";
+
+export type { AppUser, Category, Listing, NotificationItem, Order, Review };
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
-
-export type AppUser = {
-  _id: string;
-  id?: string;
-  name: string;
-  email: string;
-  image?: string;
-  profileImage?: string;
-  phone?: string;
-  address?: string;
-  role: "admin" | "user" | "seller";
-  sellerStatus?: "pending" | "approved" | "rejected" | null;
-  businessName?: string;
-  businessDescription?: string;
-  isBanned?: boolean;
-};
-
-export type Category = {
-  _id: string;
-  name: string;
-  description?: string;
-  image?: string;
-  isActive?: boolean;
-  listingCount?: number;
-};
-
-export type Listing = {
-  _id: string;
-  title: string;
-  description: string;
-  images?: string[];
-  price: number;
-  categoryId: string;
-  category?: { _id: string; name: string; image?: string } | null;
-  condition: "new" | "like-new" | "used" | "refurbished";
-  location: string;
-  sellerId: string;
-  seller?: { _id: string; name: string; businessName?: string; profileImage?: string } | null;
-  status: string;
-  isFeatured?: boolean;
-  views?: number;
-  createdAt?: string;
-};
-
-export type Order = {
-  _id: string;
-  buyerId: string;
-  sellerId: string;
-  listingId: string;
-  amount: number;
-  status: string;
-  paymentStatus: string;
-  shippingAddress?: string;
-  listing?: { _id: string; title: string; price: number; images?: string[]; condition?: string; location?: string } | null;
-  buyer?: { _id: string; name: string; email: string } | null;
-  seller?: { _id: string; name: string; email: string; businessName?: string } | null;
-  createdAt?: string;
-  updatedAt?: string;
-};
-
-export type Review = {
-  _id: string;
-  orderId: string;
-  reviewerId: string;
-  sellerId: string;
-  listingId: string;
-  rating: number;
-  comment: string;
-  reviewer?: { _id: string; name: string; profileImage?: string } | null;
-  createdAt?: string;
-};
-
-export type NotificationItem = {
-  _id: string;
-  userId: string;
-  type: string;
-  title: string;
-  message: string;
-  isRead: boolean;
-  createdAt?: string;
-};
 
 // Central API client. It NEVER clears the auth session on ordinary API
 // failures (500s, timeouts, payment issues). Only a genuine 401 from a
@@ -134,6 +63,6 @@ export function formatPrice(n?: number) {
 export function dashboardHref(user?: AppUser | null) {
   if (!user) return "/signin";
   if (user.role === "admin") return "/dashboard/admin";
-  if (user.role === "seller") return user.sellerStatus === "approved" ? "/dashboard/seller" : "/dashboard/seller/status";
+  if (user.role === "seller") return "/dashboard/seller";
   return "/dashboard/user";
 }

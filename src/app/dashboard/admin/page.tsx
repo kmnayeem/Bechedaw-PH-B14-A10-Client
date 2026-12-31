@@ -3,18 +3,9 @@
 import { useEffect, useState } from "react";
 import { api, formatPrice } from "@/lib/api";
 import { ErrorBox, StatCard } from "@/components/ui";
+import type { AdminDashboardData, MonthlyMetric } from "@/types/type";
 
-type Dash = {
-  stats: { totalUsers: number; totalSellers: number; pendingSellers: number; approvedSellers: number; totalListings: number; totalOrders: number; totalRevenue: number };
-  listingStatusDistribution: Record<string, number>;
-  monthlyRevenue: { month: string; value: number }[];
-  monthlyOrders: { month: string; value: number }[];
-  monthlyListings: { month: string; value: number }[];
-  popularCategories: { categoryId: string; listingCount: number }[];
-  sellerApprovalTrends: { month: string; value: number }[];
-};
-
-function Trend({ title, rows, money }: { title: string; rows: { month: string; value: number }[]; money?: boolean }) {
+function Trend({ title, rows, money }: { title: string; rows: MonthlyMetric[]; money?: boolean }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
     <div className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
@@ -33,11 +24,11 @@ function Trend({ title, rows, money }: { title: string; rows: { month: string; v
 }
 
 export default function AdminOverview() {
-  const [data, setData] = useState<Dash | null>(null);
+  const [data, setData] = useState<AdminDashboardData | null>(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    api.get<Dash>("/api/dashboard/admin").then(setData).catch((e) => setError(e instanceof Error ? e.message : "Could not load admin analytics."));
+    api.get<AdminDashboardData>("/api/dashboard/admin").then(setData).catch((e) => setError(e instanceof Error ? e.message : "Could not load admin analytics."));
   }, [attempt]);
   if (error) return <ErrorBox message={error} retry={() => setAttempt((a) => a + 1)} />;
   if (!data) return <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{Array.from({ length: 7 }).map((_, i) => <div key={i} className="h-28 animate-pulse rounded-2xl bg-stone-200 dark:bg-stone-800" />)}</div>;
@@ -52,9 +43,17 @@ export default function AdminOverview() {
         <StatCard label="Pending seller applications" value={s.pendingSellers} hint="Needs review in Sellers" />
         <StatCard label="Approved sellers" value={s.approvedSellers} />
         <StatCard label="Total listings" value={s.totalListings} />
+        <StatCard label="Pending approvals" value={s.pendingListings ?? 0} hint="Needs review in Listings" />
+        <StatCard label="Approved listings" value={s.approvedListings ?? 0} />
+        <StatCard label="Sold listings" value={s.soldListings ?? 0} />
         <StatCard label="Total orders" value={s.totalOrders} />
-        <StatCard label="Verified revenue" value={formatPrice(s.totalRevenue)} />
+        <StatCard label="Successful payments" value={s.successfulPayments ?? 0} />
+        <StatCard label="Gross payment volume" value={formatPrice(s.grossPaymentVolume ?? s.totalRevenue)} />
+        <StatCard label="Total refunds" value={formatPrice(s.totalRefunds ?? 0)} />
+        <StatCard label="Net payment revenue" value={formatPrice(s.netPaymentRevenue ?? s.totalRevenue)} />
         <StatCard label="Listing statuses" value={Object.entries(data.listingStatusDistribution).map(([k, v]) => `${k}: ${v}`).join(" · ") || "—"} />
+        <StatCard label="Payment statuses" value={Object.entries(data.paymentStatusDistribution || {}).map(([k, v]) => `${k}: ${v}`).join(" · ") || "—"} />
+        <StatCard label="Seller applications" value={Object.entries(data.sellerApplicationStatusDistribution || {}).map(([k, v]) => `${k}: ${v}`).join(" · ") || "—"} />
       </div>
       <div className="mt-6 grid gap-4 xl:grid-cols-2">
         <Trend title="Monthly revenue" rows={data.monthlyRevenue} money />
@@ -66,7 +65,7 @@ export default function AdminOverview() {
         <h3 className="font-bold">Popular categories (by listings)</h3>
         {data.popularCategories.length ? (
           <ul className="mt-3 space-y-1 text-sm">
-            {data.popularCategories.map((c) => <li key={c.categoryId} className="flex justify-between border-b border-stone-100 py-1.5 last:border-0 dark:border-stone-800"><span className="font-mono text-xs">{c.categoryId.slice(0, 12)}…</span><strong>{c.listingCount}</strong></li>)}
+            {data.popularCategories.map((c) => <li key={c.categoryId} className="flex justify-between border-b border-stone-100 py-1.5 last:border-0 dark:border-stone-800"><span>{c.name || c.categoryId.slice(0, 12)}</span><strong>{c.listingCount}</strong></li>)}
           </ul>
         ) : <p className="mt-2 text-sm text-stone-500">No listings yet.</p>}
       </div>

@@ -68,7 +68,9 @@ function ListingDetailsInner() {
   if (error || !listing) return <div className="mx-auto max-w-3xl px-4 py-10"><ErrorBox message={error || "Listing not found."} retry={load} /></div>;
 
   const images = listing.images?.length ? listing.images : [];
-  const isOwn = session?.user && String((session.user as { id?: string }).id || "") === String(listing.sellerId);
+  const sessionUser = session?.user as { id?: string; role?: string } | undefined;
+  const isOwn = Boolean(sessionUser?.id && String(sessionUser.id) === String(listing.sellerId));
+  const isNonBuyerRole = Boolean(sessionUser?.role && sessionUser.role !== "user");
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -118,6 +120,12 @@ function ListingDetailsInner() {
           <div className="mt-6 rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
             {isOwn ? (
               <p className="text-sm font-medium">This is your listing. <Link href="/dashboard/seller/listings" className="font-semibold text-amber-700 hover:underline">Manage it in your seller dashboard</Link>.</p>
+            ) : isNonBuyerRole ? (
+              <p className="text-sm font-medium text-stone-600 dark:text-stone-300">
+                {sessionUser?.role === "seller"
+                  ? "Seller accounts can list and sell products, but cannot purchase items."
+                  : "Only buyer accounts can purchase marketplace listings."}
+              </p>
             ) : (
               <>
                 <label htmlFor="ship" className="mb-1.5 block text-sm font-medium">Shipping address</label>

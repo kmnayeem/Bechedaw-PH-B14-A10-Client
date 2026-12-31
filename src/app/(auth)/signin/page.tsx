@@ -3,7 +3,7 @@
 import React, { Suspense, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import {
   Eye,
@@ -14,11 +14,12 @@ import {
 } from "lucide-react";
 
 import signBackground from "@/assets/for_sign_in_page.jpg";
-import { signIn } from "@/lib/auth-client";
+import { getSafeReturnPath, signIn } from "@/lib/auth-client";
 import { dashboardHref, getMe } from "@/lib/api";
 
 function SignInForm() {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const [showPassword, setShowPassword] = useState(false);
@@ -67,9 +68,11 @@ function SignInForm() {
         id: "signin-success",
       });
 
-      const callbackUrl = searchParams.get("callbackUrl") || searchParams.get("callbackURL");
-      if (callbackUrl && callbackUrl.startsWith("/")) {
-        router.push(callbackUrl);
+      const rawCallback =
+        searchParams.get("callbackUrl") || searchParams.get("callbackURL");
+      const safeCallback = getSafeReturnPath(rawCallback, "");
+      if (safeCallback) {
+        router.push(safeCallback);
       } else {
         try {
           const me = await getMe();
@@ -97,11 +100,17 @@ function SignInForm() {
       setIsGoogleLoading(true);
 
       const origin = window.location.origin;
+      const rawCallback =
+        searchParams.get("callbackUrl") || searchParams.get("callbackURL");
+      const returnPath = getSafeReturnPath(
+        rawCallback,
+        pathname || "/signin"
+      );
 
       const { error } = await signIn.social({
         provider: "google",
-        callbackURL: `${origin}/`,
-        errorCallbackURL: `${origin}/signin`,
+        callbackURL: `${origin}${returnPath}`,
+        errorCallbackURL: `${origin}${pathname || "/signin"}`,
       });
 
       if (error) {

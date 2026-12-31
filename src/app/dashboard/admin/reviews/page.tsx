@@ -25,8 +25,9 @@ export default function AdminReviews() {
 
   async function remove(r: Review) {
     if (!confirm("Remove this review? Use for abusive or fraudulent reviews.")) return;
-    try { await api.del(`/api/admin/reviews/${r._id}`); toast.success("Review removed."); load(); }
-    catch (e) { toast.error(e instanceof Error ? e.message : "Remove failed."); }
+    const toastId = toast.loading("Removing review...");
+    try { await api.del(`/api/admin/reviews/${r._id}`); toast.success("Review removed successfully!", { id: toastId }); load(); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Remove failed.", { id: toastId }); }
   }
 
   return (

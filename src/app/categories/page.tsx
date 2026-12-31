@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Recycle } from "lucide-react";
+import { CategoryIcon } from "@/components/CategoryIcon";
 import { api, type Category } from "@/lib/api";
 import { EmptyState, ErrorBox, PageWrap } from "@/components/ui";
 
@@ -35,7 +35,7 @@ export default function CategoriesPage() {
           {cats.map((c) => (
             <Link key={c._id} href={`/categories/${c._id}`} className="group overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-stone-800 dark:bg-stone-900">
               <span className="relative block aspect-[16/8] bg-stone-100 dark:bg-stone-800">
-                {c.image ? <Image src={c.image} alt={c.name} fill sizes="400px" className="object-cover transition group-hover:scale-105" /> : <span className="flex h-full items-center justify-center text-amber-700"><Recycle size={36} /></span>}
+                {c.image ? <Image src={c.image} alt={c.name} fill sizes="400px" className="object-cover transition group-hover:scale-105" /> : <span className="flex h-full items-center justify-center text-amber-700 dark:text-amber-400"><CategoryIcon name={c.name} className="h-9 w-9 transition-transform group-hover:scale-110" /></span>}
               </span>
               <span className="block p-5">
                 <span className="text-lg font-bold">{c.name}</span>

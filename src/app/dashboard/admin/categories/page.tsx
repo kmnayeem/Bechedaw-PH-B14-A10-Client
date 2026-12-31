@@ -21,19 +21,21 @@ export default function AdminCategories() {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const payload = { name: String(fd.get("name") || ""), description: String(fd.get("description") || ""), image: String(fd.get("image") || ""), isActive: String(fd.get("isActive") || "") !== "false" };
+    const toastId = toast.loading(editing ? "Updating category..." : "Creating category...");
     try {
-      if (editing) { await api.patch(`/api/admin/categories/${editing._id}`, payload); toast.success("Category updated."); }
-      else { await api.post("/api/admin/categories", payload); toast.success("Category created."); }
+      if (editing) { await api.patch(`/api/admin/categories/${editing._id}`, payload); toast.success("Category updated successfully!", { id: toastId }); }
+      else { await api.post("/api/admin/categories", payload); toast.success("Category created successfully!", { id: toastId }); }
       setEditing(null);
       (e.target as HTMLFormElement).reset();
       load();
-    } catch (err) { toast.error(err instanceof Error ? err.message : "Save failed."); }
+    } catch (err) { toast.error(err instanceof Error ? err.message : "Save failed.", { id: toastId }); }
   }
 
   async function remove(c: Category) {
     if (!confirm(`Delete category "${c.name}"? Categories with listings cannot be deleted.`)) return;
-    try { await api.del(`/api/admin/categories/${c._id}`); toast.success("Category deleted."); load(); }
-    catch (e) { toast.error(e instanceof Error ? e.message : "Delete failed."); }
+    const toastId = toast.loading("Deleting category...");
+    try { await api.del(`/api/admin/categories/${c._id}`); toast.success("Category deleted successfully!", { id: toastId }); load(); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Delete failed.", { id: toastId }); }
   }
 
   return (

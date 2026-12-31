@@ -25,8 +25,8 @@ export default function SellerListings() {
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div><h1 className="text-2xl font-extrabold tracking-tight">My Listings</h1><p className="mt-1 text-sm text-stone-500">New listings need admin approval before they are public.</p></div>
-        <Link href="/dashboard/seller/listings/create" className={btnPrimary}>Create listing</Link>
+        <div><h1 className="text-2xl font-extrabold tracking-tight">My Listings</h1><p className="mt-1 text-sm text-stone-500">Manage your active and sold marketplace listings.</p></div>
+        <Link href="/dashboard/seller/listings/create" className={btnPrimary}>Sell an Item</Link>
       </div>
       {error ? <ErrorBox message={error} retry={() => setAttempt((a) => a + 1)} /> : !items ? <div className="h-48 animate-pulse rounded-2xl bg-stone-200 dark:bg-stone-800" /> : items.length ? (
         <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-sm dark:border-stone-800 dark:bg-stone-900">
@@ -37,7 +37,7 @@ export default function SellerListings() {
                 <tr key={l._id} className="border-b border-stone-100 last:border-0 dark:border-stone-800">
                   <td className="px-4 py-3 font-medium">{l.title}</td>
                   <td className="px-4 py-3">{formatPrice(l.price)}</td>
-                  <td className="px-4 py-3"><StatusBadge value={l.status} /></td>
+                  <td className="px-4 py-3"><StatusBadge value={l.status === "approved" ? "active" : l.status} /></td>
                   <td className="px-4 py-3">{l.views || 0}</td>
                   <td className="px-4 py-3 text-xs">{l.createdAt ? new Date(l.createdAt).toLocaleDateString() : "—"}</td>
                   <td className="px-4 py-3">
@@ -52,7 +52,7 @@ export default function SellerListings() {
             </tbody>
           </table>
         </div>
-      ) : <EmptyState title="No listings yet" text="Create your first listing — it will go to admin moderation before appearing publicly." href="/dashboard/seller/listings/create" cta="Create listing" />}
+      ) : <EmptyState title="No listings yet" text="Publish your first listing to start selling on Bechedaw.com." href="/dashboard/seller/listings/create" cta="Sell an Item" />}
     </div>
   );
 }

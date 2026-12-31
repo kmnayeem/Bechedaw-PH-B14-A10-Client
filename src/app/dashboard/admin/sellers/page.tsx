@@ -4,27 +4,32 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 import { EmptyState, ErrorBox, StatusBadge, btnGhost } from "@/components/ui";
-
-type App = { _id: string; userId: string; businessName: string; businessDescription: string; nidOrDocument?: string; status: string; createdAt?: string; applicant?: { name: string; email: string } | null };
+import type { SellerApplication } from "@/types/type";
 
 export default function AdminSellers() {
-  const [apps, setApps] = useState<App[] | null>(null);
+  const [apps, setApps] = useState<SellerApplication[] | null>(null);
   const [filter, setFilter] = useState("");
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
 
   async function load() {
     try {
-      const r = await api.get<{ applications: App[] }>(`/api/admin/seller-applications${filter ? `?status=${filter}` : ""}`);
+      const r = await api.get<{ applications: SellerApplication[] }>(`/api/admin/seller-applications${filter ? `?status=${filter}` : ""}`);
       setApps(r.applications); setError("");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not load applications."); }
   }
   useEffect(() => { load(); /* eslint-disable-next-line */ }, [filter, attempt]);
 
-  async function decide(a: App, decision: "approved" | "rejected") {
+  async function decide(a: SellerApplication, decision: "approved" | "rejected") {
     if (!confirm(`${decision === "approved" ? "Approve" : "Reject"} seller application from ${a.applicant?.name || a.businessName}?`)) return;
-    try { await api.patch(`/api/admin/seller-applications/${a._id}`, { decision }); toast.success(`Application ${decision}.`); load(); }
-    catch (e) { toast.error(e instanceof Error ? e.message : "Decision failed."); }
+    const toastId = toast.loading(decision === "approved" ? "Approving seller..." : "Rejecting application...");
+    try {
+      await api.patch(`/api/admin/seller-applications/${a._id}`, { decision });
+      toast.success(`Seller application ${decision}!`, { id: toastId });
+      load();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Decision failed.", { id: toastId });
+    }
   }
 
   return (

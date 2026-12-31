@@ -33,8 +33,9 @@ export default function AdminOrders() {
 
   async function refund(o: Order) {
     if (!confirm(`Refund order #${o._id.slice(0, 8)} via Stripe? This only completes after Stripe confirms.`)) return;
-    try { await api.post(`/api/admin/payments/${o._id}/refund`, {}); toast.success("Refund confirmed by Stripe."); load(); }
-    catch (e) { toast.error(e instanceof Error ? e.message : "Refund failed."); }
+    const toastId = toast.loading("Processing Stripe refund...");
+    try { await api.post(`/api/admin/payments/${o._id}/refund`, {}); toast.success("Refund confirmed by Stripe!", { id: toastId }); load(); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Refund failed.", { id: toastId }); }
   }
 
   return (

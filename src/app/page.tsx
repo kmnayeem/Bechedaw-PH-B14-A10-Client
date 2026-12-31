@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "motion/react";
-import { ArrowRight, BadgeCheck, Bot, CreditCard, MessageSquareHeart, Recycle, Search, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, BadgeCheck, Bot, CreditCard, MessageSquareHeart, Search, ShieldCheck, Sparkles, X } from "lucide-react";
 import Banner from "@/components/Banner";
+import { CategoryIcon } from "@/components/CategoryIcon";
 import ListingCard, { ListingSkeleton } from "@/components/ListingCard";
 import { EmptyState, ErrorBox } from "@/components/ui";
-import { api, type Category, type Listing } from "@/lib/api";
+import { api, API_URL, type Category, type Listing } from "@/lib/api";
 
 const steps = [
   { n: "Create your account", text: "Sign up as a buyer, or choose Sell to start your seller application." },
@@ -32,6 +33,13 @@ export default function Home() {
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
 
+  const [searchInput, setSearchInput] = useState("");
+  const [activeSearch, setActiveSearch] = useState("");
+  const [searchResults, setSearchResults] = useState<Listing[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState("");
+  const [searchAttempt, setSearchAttempt] = useState(0);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -53,6 +61,86 @@ export default function Home() {
     return () => { cancelled = true; };
   }, [attempt]);
 
+  useEffect(() => {
+    const source = new EventSource(`${API_URL}/api/listings/featured-stream`);
+    source.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data) as { updatedAt?: number };
+        if (data.updatedAt) setAttempt((a) => a + 1);
+      } catch {
+        // Ignore keep-alive frames.
+      }
+    };
+    return () => {
+      source.close();
+    };
+  }, []);
+
+  useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (!trimmed) {
+      setActiveSearch("");
+      setSearchResults([]);
+      setSearchError("");
+      setSearching(false);
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setActiveSearch(trimmed);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  useEffect(() => {
+    if (!activeSearch) return;
+    let cancelled = false;
+    (async () => {
+      setSearching(true);
+      setSearchError("");
+      try {
+        const res = await api.get<{ items: Listing[] }>(
+          `/api/listings?search=${encodeURIComponent(activeSearch)}&limit=8`,
+          false,
+        );
+        if (!cancelled) setSearchResults(res.items || []);
+      } catch (e) {
+        if (!cancelled) {
+          setSearchError(
+            e instanceof Error ? e.message : "Could not search listings.",
+          );
+        }
+      } finally {
+        if (!cancelled) setSearching(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSearch, searchAttempt]);
+
+  function handleFeaturedSearchSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const trimmed = searchInput.trim();
+    if (!trimmed) {
+      setActiveSearch("");
+      setSearchResults([]);
+      setSearchError("");
+      return;
+    }
+    setActiveSearch(trimmed);
+  }
+
+  function clearFeaturedSearch() {
+    setSearchInput("");
+    setActiveSearch("");
+    setSearchResults([]);
+    setSearchError("");
+  }
+
+  const showingSearch = Boolean(activeSearch);
+  const displayedListings = showingSearch ? searchResults : featured;
+
   return (
     <>
       <Banner />
@@ -73,7 +161,7 @@ export default function Home() {
               {categories.slice(0, 6).map((cat) => (
                 <Link key={cat._id} href={`/categories/${cat._id}`} className="group overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-stone-800 dark:bg-stone-900">
                   <span className="relative block aspect-[4/3] bg-stone-100 dark:bg-stone-800">
-                    {cat.image ? <Image src={cat.image} alt={cat.name} fill sizes="200px" className="object-cover transition group-hover:scale-105" /> : <span className="flex h-full items-center justify-center text-amber-700"><Recycle size={30} /></span>}
+                    {cat.image ? <Image src={cat.image} alt={cat.name} fill sizes="200px" className="object-cover transition group-hover:scale-105" /> : <span className="flex h-full items-center justify-center text-amber-700 dark:text-amber-400"><CategoryIcon name={cat.name} className="h-8 w-8 transition-transform group-hover:scale-110" /></span>}
                   </span>
                   <span className="block p-3">
                     <span className="block truncate font-semibold">{cat.name}</span>
@@ -89,14 +177,79 @@ export default function Home() {
 
         {/* Featured */}
         <section className="border-t border-stone-200 py-14 dark:border-stone-800" aria-labelledby="feat-heading">
-          <div className="mb-6 flex items-end justify-between gap-4">
+          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 id="feat-heading" className="flex items-center gap-2 text-2xl font-extrabold tracking-tight sm:text-3xl"><Sparkles className="text-amber-600" size={24} /> Featured listings</h2>
-              <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">Hand-picked by the marketplace team from approved, available listings.</p>
+              <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
+                {showingSearch
+                  ? `Showing approved results for "${activeSearch}".`
+                  : "Hand-picked by the marketplace team from approved, available listings."}
+              </p>
             </div>
             <Link href="/listings" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-amber-700 hover:underline dark:text-amber-400">Browse all <ArrowRight size={15} /></Link>
           </div>
-          {error ? <ErrorBox message={error} retry={() => setAttempt((a) => a + 1)} /> : loading ? (
+
+          <form
+            onSubmit={handleFeaturedSearchSubmit}
+            role="search"
+            aria-label="Search featured listings"
+            className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center"
+          >
+            <div className="relative flex-1">
+              <Search
+                size={17}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400"
+              />
+              <input
+                type="search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Search products, categories, or locations..."
+                aria-label="Search products, categories, or locations"
+                className="w-full rounded-xl border border-stone-200 bg-white py-2.5 pl-10 pr-10 text-sm text-stone-800 outline-none transition focus:border-amber-600 focus:ring-2 focus:ring-amber-600/10 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+              />
+              {searchInput && (
+                <button
+                  type="button"
+                  onClick={clearFeaturedSearch}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800 dark:hover:text-stone-200"
+                >
+                  <X size={15} />
+                </button>
+              )}
+            </div>
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-stone-800 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-amber-700 dark:bg-amber-100 dark:text-stone-900 dark:hover:bg-amber-200"
+            >
+              <Search size={15} />
+              Search
+            </button>
+          </form>
+
+          {showingSearch ? (
+            searchError ? (
+              <ErrorBox message={searchError} retry={() => setSearchAttempt((a) => a + 1)} />
+            ) : searching ? (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <ListingSkeleton key={i} />)}</div>
+            ) : displayedListings.length ? (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{displayedListings.map((l) => <ListingCard key={l._id} listing={l} />)}</div>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-8 text-center dark:border-stone-700 dark:bg-stone-900">
+                <p className="font-semibold text-stone-800 dark:text-stone-100">
+                  No listings found. Try another product or category.
+                </p>
+                <button
+                  type="button"
+                  onClick={clearFeaturedSearch}
+                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-amber-700 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-800"
+                >
+                  Reset search
+                </button>
+              </div>
+            )
+          ) : error ? <ErrorBox message={error} retry={() => setAttempt((a) => a + 1)} /> : loading ? (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <ListingSkeleton key={i} />)}</div>
           ) : featured.length ? (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{featured.map((l) => <ListingCard key={l._id} listing={l} />)}</div>
